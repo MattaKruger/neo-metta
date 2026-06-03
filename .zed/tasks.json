@@ -1,0 +1,46 @@
+[
+  {
+    "label": "lint: ruff check",
+    "command": ".venv/bin/ruff",
+    "args": ["check", "."],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always",
+    "allow_concurrent_runs": false,
+    "hide": "on_success"
+  },
+  {
+    "label": "lint: ruff fix",
+    "command": ".venv/bin/ruff",
+    "args": ["check", "--fix", "."],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "format: ruff format",
+    "command": ".venv/bin/ruff",
+    "args": ["format", "."],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "no_focus",
+    "allow_concurrent_runs": false,
+    "hide": "on_success"
+  },
+  {
+    "label": "typecheck: ty",
+    "command": ".venv/bin/ty",
+    "args": ["check", "."],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always",
+    "allow_concurrent_runs": false,
+    "hide": "on_success"
+  },
+  {
+    "label": "check: all",
+    "command": "bash",
+    "args": ["-c", ".venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/ty check ."],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always",
+    "allow_concurrent_runs": false,
+    "hide": "on_success"
+  }
+]

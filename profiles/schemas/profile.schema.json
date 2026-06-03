@@ -1,0 +1,290 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Metta Extraction Profile",
+  "description": "Schema for genre-agnostic audio extraction profiles.",
+  "type": "object",
+  "additionalProperties": {
+    "$ref": "#/definitions/Profile"
+  },
+  "definitions": {
+    "Profile": {
+      "type": "object",
+      "required": ["description", "target_genre", "target_vibe", "active_modules", "extraction_spec"],
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "Human-readable summary of what this profile optimizes for."
+        },
+        "target_genre": {
+          "type": "string",
+          "description": "Primary genre this profile targets.",
+          "examples": ["techno", "house", "jazz", "ambient", "dnb", "hip-hop", "classical", "metal"]
+        },
+        "target_vibe": {
+          "type": "string",
+          "description": "Specific sub-style or mood label within the genre."
+        },
+        "active_modules": {
+          "type": "array",
+          "description": "Which feature extraction modules to run.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "rhythm",
+                "description": "**Technical:** BPM, beat grid regularity, onset strength, bar-level energy vectors.\n**Perceived:** Controls how locked, mechanical, or groovy the track feels — from quantized machine grid to loose live feel."
+              },
+              {
+                "const": "timbre",
+                "description": "**Technical:** ZCR, spectral centroid/flatness/bandwidth, transient sharpness, MFCCs, mel bands.\n**Perceived:** Describes the texture and color of the sound — bright vs dark, noisy vs tonal, punchy vs smooth."
+              },
+              {
+                "const": "loudness",
+                "description": "**Technical:** RMS, LUFS, crest factor, sub-bass energy, kick presence.\n**Perceived:** How hard and dense the track hits — brickwall-limited club energy vs wide dynamic range."
+              },
+              {
+                "const": "harmony",
+                "description": "**Technical:** HPSS separation ratios, key confidence, chroma vectors, Tonnetz.\n**Perceived:** Whether the track feels melodic/chordal or purely percussive — and how clearly it sits in a key."
+              },
+              {
+                "const": "semantic",
+                "description": "**Technical:** Cross-modal embeddings (CLaMP), genre/mood/tonal classifier distributions.\n**Perceived:** High-level vibe matching — maps audio into text-describable space for genre and mood similarity."
+              }
+            ]
+          }
+        },
+        "extraction_spec": {
+          "type": "object",
+          "description": "Features to extract per active module.",
+          "additionalProperties": false,
+          "properties": {
+            "rhythm": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "oneOf": [
+                  {
+                    "const": "bpm",
+                    "description": "**Technical:** Estimated beats-per-minute via tempo detection.\n**Perceived:** Overall speed of the track — 140–160+ is hard techno, 120–130 is house, 170+ is DnB."
+                  },
+                  {
+                    "const": "beat_count",
+                    "description": "**Technical:** Total number of detected beats over the full track duration.\n**Perceived:** Indirect measure of track length and rhythmic density — more beats = denser or longer track."
+                  },
+                  {
+                    "const": "beat_regularity",
+                    "description": "**Technical:** Standard deviation of inter-beat intervals, normalized to 0–1.\n**Perceived:** Near 1.0 = locked machine grid (sequencer); lower = human swing, live drummer, or unstable tempo."
+                  },
+                  {
+                    "const": "bpm_stability",
+                    "description": "**Technical:** Variance of local BPM estimates across analysis windows.\n**Perceived:** Near 0 = locked studio tempo; higher values indicate tempo drift, rubato, or a live performance."
+                  },
+                  {
+                    "const": "first_beat_seconds",
+                    "description": "**Technical:** Timestamp (seconds) of the first detected downbeat.\n**Perceived:** Bar-1 anchor — used to align all bar-level analysis windows to the actual musical grid."
+                  },
+                  {
+                    "const": "onset_strength_mean",
+                    "description": "**Technical:** Mean onset envelope value across the full track.\n**Perceived:** Overall rhythmic intensity — how hard and consistently the track hits on average."
+                  },
+                  {
+                    "const": "onset_strength_std",
+                    "description": "**Technical:** Standard deviation of the onset envelope.\n**Perceived:** High = dynamic contrast between hits (e.g. drops and breakdowns); low = steady uniform rhythm."
+                  },
+                  {
+                    "const": "onset_strength_max",
+                    "description": "**Technical:** Peak onset envelope value across the track.\n**Perceived:** The single hardest hit — useful for detecting snare cracks, industrial stabs, or peak transient moments."
+                  },
+                  {
+                    "const": "repetition_index",
+                    "description": "**Technical:** Self-similarity matrix diagonal score — mean cosine similarity between recurring segments.\n**Perceived:** High = hypnotic, looping techno; low = narrative arrangement with clear drops, breaks, and builds."
+                  },
+                  {
+                    "const": "bar_energy_vector",
+                    "description": "**Technical:** 128-dim vector of RMS energy per bar, sampled across the track.\n**Perceived:** Low variance = steady loop feel; high variance = structural dynamics like drops, breakdowns, and risers."
+                  }
+                ]
+              }
+            },
+            "timbre": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "oneOf": [
+                  {
+                    "const": "zcr_mean",
+                    "description": "**Technical:** Mean rate of signal sign changes per frame across the track.\n**Perceived:** Elevated values = distortion, clipping, or heavy noise floor — proxy for industrial grit and saturation."
+                  },
+                  {
+                    "const": "zcr_std",
+                    "description": "**Technical:** Standard deviation of ZCR across frames.\n**Perceived:** High = shifting texture between sections (e.g. clean break vs distorted drop); low = consistent noise character."
+                  },
+                  {
+                    "const": "zcr_max",
+                    "description": "**Technical:** Peak zero-crossing rate across all frames.\n**Perceived:** The noisiest or most distorted single moment — marks overdrive peaks, feedback hits, or harsh noise bursts."
+                  },
+                  {
+                    "const": "spectral_centroid_hz",
+                    "description": "**Technical:** Frequency-weighted mean of the power spectrum (Hz).\n**Perceived:** High = bright, cutting, airy (open hats, leads, synth stabs); low = dark, bass-heavy, low-pass filtered."
+                  },
+                  {
+                    "const": "spectral_rolloff_hz",
+                    "description": "**Technical:** Frequency below which 85% of spectral energy is concentrated.\n**Perceived:** High = extended high-frequency content (crisp, open); low = rolled-off, muffled, or dub-filtered sound."
+                  },
+                  {
+                    "const": "spectral_bandwidth_hz",
+                    "description": "**Technical:** Weighted standard deviation of the spectrum around the centroid.\n**Perceived:** High = wide-band noise, full-spectrum energy; low = narrow tonal band — pure sine or filtered resonance."
+                  },
+                  {
+                    "const": "spectral_flatness",
+                    "description": "**Technical:** Ratio of geometric to arithmetic spectral mean (0–1).\n**Perceived:** Near 1 = noise-like texture (white noise, tape hiss, delay feedback); near 0 = tonal/pitched content."
+                  },
+                  {
+                    "const": "transient_sharpness",
+                    "description": "**Technical:** Mean attack steepness derived from onset envelope slope.\n**Perceived:** High = sharp, compressed, punchy hits; low = slow pad swells, reverb tails, and textural fades."
+                  },
+                  {
+                    "const": "mfcc_vector",
+                    "description": "**Technical:** 13-dim Mel-Frequency Cepstral Coefficients averaged across the track.\n**Perceived:** Compact timbre fingerprint — captures the overall sonic character for similarity matching and clustering."
+                  },
+                  {
+                    "const": "mel_bands_vector",
+                    "description": "**Technical:** 20-dim mean energy across mel-scale frequency bands.\n**Perceived:** Broad spectral shape at perceptual resolution — shows where the energy lives (sub, mid, air) across the mix."
+                  },
+                  {
+                    "const": "spectral_contrast_vector",
+                    "description": "**Technical:** 7-dim peak-to-valley energy contrast per frequency sub-band.\n**Perceived:** High contrast = clear separation between harmonic peaks and noise valleys (structured mix); low = dense mud."
+                  },
+                  {
+                    "const": "chroma_cqt_vector",
+                    "description": "**Technical:** 12-dim pitch class energy via Constant-Q Transform.\n**Perceived:** More accurate for bass-register harmonics — better for detecting root notes and sub-bass chord movement."
+                  },
+                  {
+                    "const": "chroma_stft_vector",
+                    "description": "**Technical:** 12-dim pitch class energy via short-time Fourier Transform.\n**Perceived:** Faster and more responsive for high-frequency chroma tracking — suits leads, pads, and upper-register melody."
+                  }
+                ]
+              }
+            },
+            "loudness": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "oneOf": [
+                  {
+                    "const": "rms_mean",
+                    "description": "**Technical:** Mean root-mean-square amplitude across all frames.\n**Perceived:** Overall perceived loudness floor — how loud the track sounds on average before any dynamic events."
+                  },
+                  {
+                    "const": "rms_std",
+                    "description": "**Technical:** Standard deviation of RMS amplitude across frames.\n**Perceived:** High = dynamic mix with loud drops and quiet breakdowns; low = compressed/brickwall limited throughout."
+                  },
+                  {
+                    "const": "rms_dynamic_range",
+                    "description": "**Technical:** Peak-to-average RMS ratio (crest factor).\n**Perceived:** Low = heavily brickwall-limited, fatiguing club mix; high = natural dynamics with breathing headroom."
+                  },
+                  {
+                    "const": "lufs_integrated",
+                    "description": "**Technical:** Integrated loudness per EBU R128 standard (LUFS).\n**Perceived:** True perceived loudness over the full track — near -6 LUFS = maximized club master; -14 LUFS = streaming normalized."
+                  },
+                  {
+                    "const": "lufs_range",
+                    "description": "**Technical:** Loudness Range (LRA) in Loudness Units.\n**Perceived:** Wide = macro-dynamic content (ambient, classical, cinematic); narrow = compressed club / broadcast master."
+                  },
+                  {
+                    "const": "sub_bass_energy",
+                    "description": "**Technical:** Mean energy in the 20–60 Hz sub-bass band.\n**Perceived:** Physical weight and chest pressure — high = deep dub techno / trap sub; low = no sub, light or bass-rolled mix."
+                  },
+                  {
+                    "const": "low_mid_energy",
+                    "description": "**Technical:** Mean energy in the 200–500 Hz low-mid band.\n**Perceived:** Body warmth vs muddiness — high = thick, full low-mid; too high = boxiness and frequency buildup."
+                  },
+                  {
+                    "const": "kick_presence",
+                    "description": "**Technical:** Detected energy concentration matching kick drum frequency signature (50–100 Hz attack peak).\n**Perceived:** Whether a kick drum is present and prominent — useful for detecting kickless ambient vs four-on-the-floor."
+                  },
+                  {
+                    "const": "energy_score",
+                    "description": "**Technical:** Compound density index (0–1) aggregating LUFS, onset density, and spectral mass.\n**Perceived:** Single number for how hard the track hits — near 1.0 = maximum energy banger; near 0 = gentle, sparse, or ambient."
+                  }
+                ]
+              }
+            },
+            "harmony": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "oneOf": [
+                  {
+                    "const": "harmonic_ratio",
+                    "description": "**Technical:** Proportion of harmonic energy relative to total, via HPSS median-filtering separation.\n**Perceived:** High = melodic/chord-dominant mix; low = percussive or noise-dominated — tells you if harmony is audible."
+                  },
+                  {
+                    "const": "percussive_ratio",
+                    "description": "**Technical:** Proportion of percussive energy relative to total, via HPSS.\n**Perceived:** Near 0 = absent or heavily filtered drums (ambient pads, dub delays); near 1 = pure percussion, no melody."
+                  },
+                  {
+                    "const": "key_confidence",
+                    "description": "**Technical:** Peak correlation value from Krumhansl–Schmuckler key-profile matching (0–1).\n**Perceived:** Near 1 = clear musical scale, strong tonal center; low = atonal, noisy, or polytonal — hard to mix harmonically."
+                  },
+                  {
+                    "const": "key_correlation",
+                    "description": "**Technical:** Second-order correlation between chroma and major/minor key templates.\n**Perceived:** Complementary confidence metric — helps validate key detection in ambiguous or modal harmonic content."
+                  },
+                  {
+                    "const": "chroma_vector",
+                    "description": "**Technical:** 12-dim mean energy per pitch class (STFT-based, C through B).\n**Perceived:** Chord root distribution across the 12 semitones — shows which notes dominate the harmonic palette."
+                  },
+                  {
+                    "const": "tonnetz_vector",
+                    "description": "**Technical:** 6-dim tonal centroid in harmonic network space (fifths, minor/major thirds axes).\n**Perceived:** Tracks smooth voice-leading and interval character — useful for minor/modal/extended harmony like dub chord stabs."
+                  }
+                ]
+              }
+            },
+            "semantic": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "oneOf": [
+                  {
+                    "const": "clamp_embeddings",
+                    "description": "**Technical:** 1024-dim cross-modal embedding from CLaMP 3, aligning audio and text in shared latent space.\n**Perceived:** Maps audio directly onto text-described vibes — enables 'sounds like hypnotic Berlin techno' similarity queries."
+                  },
+                  {
+                    "const": "genre_vector",
+                    "description": "**Technical:** 400-dim genre probability distribution from a Discogs-trained multi-label classifier.\n**Perceived:** Dense genre fingerprint — captures style nuance beyond single-label genre tags across 400 Discogs categories."
+                  },
+                  {
+                    "const": "mood_vector",
+                    "description": "**Technical:** 10-dim mood probability distribution (aggressive, relaxed, happy, sad, etc.) from AcousticBrainz models.\n**Perceived:** Emotional character profile — what the track feels like, not what genre it is."
+                  },
+                  {
+                    "const": "tonal_vector",
+                    "description": "**Technical:** 10-dim tonal attribute vector (bright, dark, tonal, atonal, etc.) from perceptual classifiers.\n**Perceived:** Describes the sonic character in listener-facing adjectives — complements spectral features with perceptual labels."
+                  },
+                  {
+                    "const": "combined_vector",
+                    "description": "**Technical:** 10-dim embedding aggregating genre, mood, and tonal signals into a single compact descriptor.\n**Perceived:** All-in-one fingerprint for fast similarity search — trades resolution for speed when full vectors are too heavy."
+                  },
+                  {
+                    "const": "discogs_genre_vector",
+                    "description": "**Technical:** 400-dim Discogs genre embedding retaining full classifier probability distribution (vs. top-1 label).\n**Perceived:** Higher resolution than genre_vector — preserves ambiguous or cross-genre tracks instead of forcing a single category."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

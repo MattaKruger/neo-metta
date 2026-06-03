@@ -1,0 +1,114 @@
+hypnotic_loop:
+  description: "Optimized for cyclic repetition, minimal structural variance, and high machine-grid rigidity."
+  target_genre: "techno"
+  target_vibe: "hypnotic_loop"
+  active_modules:
+    - rhythm
+    - timbre
+  extraction_spec:
+    rhythm:
+      - beat_regularity      # Targets values near 1.0 (quantized grid)
+      - bpm_stability        # Targets near 0 variance (no human drummer drift)
+      - repetition_index     # High score tracking uniform self-similarity
+      - bar_energy_vector    # 128-dim vector for low-variance structural similarity
+    timbre:
+      - spectral_flatness    # Evaluates cyclic texture consistency
+
+industrial_hard:
+  description: "Optimized for high-energy, overdriven transients, distortion noise floors, and maximum loudness density."
+  target_genre: "techno"
+  target_vibe: "industrial_hard"
+  active_modules:
+    - rhythm
+    - timbre
+    - loudness
+  extraction_spec:
+    rhythm:
+      - bpm                  # Targets 140-160+ ranges
+      - onset_strength_max   # Isolates high-velocity transient velocity
+    timbre:
+      - zcr_mean             # Highly elevated; mathematical proxy for distortion/clipping
+      - spectral_centroid_hz # High-frequency bias mapping bright, piercing hats/clangs
+      - transient_sharpness  # High attack-velocity profile tracking compressed percussion
+    loudness:
+      - rms_dynamic_range    # Low value range (brickwall limited crest factor)
+      - lufs_integrated      # Maximized absolute perceived power
+      - energy_score         # Compound density index near 1.0
+
+dub_techno:
+  description: "Optimized for deep sub-bass dominance, filtered chord stabs, and wide atmospheric delays."
+  target_genre: "techno"
+  target_vibe: "dub_techno"
+  active_modules:
+    - timbre
+    - harmony
+    - loudness
+  extraction_spec:
+    timbre:
+      - spectral_centroid_hz # Low/suppressed profile tracking dark, low-pass filtered textures
+      - spectral_flatness    # High values across mid-high bands capturing tape delay hiss
+    harmony:
+      - key_confidence       # High stability indicator for sustained chord roots
+      - tonnetz_vector       # 6-dim planar tracking for smooth minor/extended intervals
+    loudness:
+      - sub_bass_energy      # High amplitude anchor isolating physical low-end weight
+
+melodic_peak:
+  description: "Optimized for narrative arrangements, high structural drops, and explicit harmonic chord progressions."
+  target_genre: "techno"
+  target_vibe: "melodic_peak"
+  active_modules:
+    - rhythm
+    - harmony
+    - semantic
+  extraction_spec:
+    rhythm:
+      - repetition_index     # Low score indicating dynamic arrangement variance
+      - bar_energy_vector    # High variance across 32-bar windows identifying breakdowns/drops
+    harmony:
+      - harmonic_ratio       # High value relative to percussive ratio via HPSS separation
+      - key_confidence       # Strict validation near 1.0 for clear musical scales
+    semantic:
+      - clamp_embeddings     # 1024-dim cross-modal vector for text-to-audio vibe mapping
+
+ambient_deep:
+  description: "Optimized for textural soundscapes, wide macro-dynamics, and absent or soft percussion transients."
+  target_genre: "techno"
+  target_vibe: "ambient_deep"
+  active_modules:
+    - timbre
+    - harmony
+    - loudness
+  extraction_spec:
+    timbre:
+      - transient_sharpness  # Soft, slow-attack envelope tracking sweeping pads
+    harmony:
+      - harmonic_ratio       # Dominant score forcing percussive components toward zero
+      - percussive_ratio     # Near 0.0 confirming absent or heavily filtered kick drums
+    loudness:
+      - lufs_range           # Wide macro-dynamic performance across the tracking timeline
+
+
+minimal_groove_percussive:
+  description: "Optimized for micro-syncopated percussion, explicit transient separation, low harmonic density, and high dynamic groove articulation."
+  target_genre: "techno"
+  target_vibe: "minimal_groove_percussive"
+  active_modules:
+    - rhythm
+    - timbre
+    - loudness
+    - harmony
+  extraction_spec:
+    rhythm:
+      - pulse_clarity         # Captures the strength of the underlying rhythmic grid
+      - syncopation_index     # Measures off-beat energy and micro-timing placements
+      - onset_density         # Tracks the frequency of events per bar (targets moderate-high but sparse values)
+    timbre:
+      - transient_sharpness   # High attack-velocity profile for snappy hats, rims, and clicks
+      - spectral_flux         # Evaluates frame-to-frame textural changes driven by shifting percussion patterns
+      - mfcc_variance         # Tracks timbral variety across channels to detect evolving percussion elements
+    loudness:
+      - rms_dynamic_range     # Moderate to high values, allowing individual percussion hits to breathe
+      - peak_to_average_ratio # High crest factor tracking distinct percussive spikes over the noise floor
+    harmony:
+      - percussive_ratio      # Dominant score forcing harmonic/tonal components toward zero via HPSS separation

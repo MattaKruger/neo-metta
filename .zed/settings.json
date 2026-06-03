@@ -1,0 +1,13 @@
+{
+  "lsp": {
+    "yaml-language-server": {
+      "settings": {
+        "yaml": {
+          "schemas": {
+            "./profiles/schemas/profile.schema.json": "profiles/*.yaml"
+          }
+        }
+      }
+    }
+  }
+}

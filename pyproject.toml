@@ -1,0 +1,74 @@
+[project]
+name = "neo-metta"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "check-jsonschema>=0.37.2",
+    "pgvector>=0.4.2",
+    "psycopg>=3.3.4",
+    "pydantic>=2.13.4",
+    "ruff>=0.15.15",
+    "sqlalchemy>=2.0.50",
+    "sqlmodel>=0.0.38",
+    "tool>=0.8.0",
+    "ty>=0.0.42",
+]
+
+# --- ruff ---------------------------------------------------------------
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src", "."]
+exclude = [".venv", "__pycache__", "profiles"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes (unused imports, undefined names)
+    "I",    # isort
+    "UP",   # pyupgrade — modernise syntax for 3.14
+    "B",    # flake8-bugbear — common bug patterns
+    "A",    # flake8-builtins — don't shadow builtins
+    "C4",   # flake8-comprehensions — simpler list/dict/set expressions
+    "SIM",  # flake8-simplify — collapse redundant constructs
+    "RET",  # flake8-return — consistent return statements
+    "TC",   # flake8-type-checking — move pure-annotation imports into TYPE_CHECKING
+    "PTH",  # flake8-pathlib — prefer pathlib over os.path
+    "RUF",  # Ruff-native rules
+]
+ignore = [
+    "E501",   # line too long — formatter handles this
+    "B008",   # function calls in default args (common in FastAPI / SQLModel)
+    "SIM108", # ternary operator — sometimes less readable than if/else
+    "RET504", # unnecessary assignment before return — often aids debugging
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+split-on-trailing-comma = true
+
+[tool.ruff.lint.per-file-ignores]
+"src/__init__.py" = ["F401"]  # re-exports are intentional
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+docstring-code-format = true
+
+# --- ty -----------------------------------------------------------------
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+respect-ignore-files = true
+exclude = [".venv", "profiles"]
+
+[tool.ty.rules]
+# division-by-zero has too many false positives in numeric/ML code
+division-by-zero = "ignore"
